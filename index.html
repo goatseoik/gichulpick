@@ -292,7 +292,8 @@ document.getElementById('pwf').onsubmit=async e=>{e.preventDefault();msg('확인
  else{KEY=null;msg('<span style="color:#dc2626">비밀번호가 틀렸어요</span>')}};
 let started=false;
 async function start(){if(started)return;started=true;try{INK=(await idbGet('ink'))||{}}catch(e){INK={}}document.getElementById('gate').classList.add('hide');build();if(!localStorage.getItem('gichulpick-penhint')){toast('✏️ 애플펜슬로 보기 번호에 동그라미/체크하면 자동 채점돼요');try{localStorage.setItem('gichulpick-penhint','1')}catch(e){}}}
-(async()=>{try{const s=localStorage.getItem('gichulpick-key');if(s){msg('여는 중…');const k=await crypto.subtle.importKey('raw',b64d(s),{name:'AES-GCM'},true,['decrypt']);if(await tryKey(k)){start();return}}}catch(e){}msg('');setTimeout(()=>document.getElementById('pw').focus(),100)})();
+(async()=>{try{const h=(location.hash.match(/k=([A-Za-z0-9_-]+)/)||[])[1];if(h){const k=await crypto.subtle.importKey('raw',b64d(h.replace(/-/g,'+').replace(/_/g,'/')),{name:'AES-GCM'},true,['decrypt']);if(await tryKey(k)){try{localStorage.setItem('gichulpick-key',btoa(String.fromCharCode(...b64d(h.replace(/-/g,'+').replace(/_/g,'/')))))}catch(_){}start();return}}}catch(e){}
+ try{const s=localStorage.getItem('gichulpick-key');if(s){msg('여는 중…');const k=await crypto.subtle.importKey('raw',b64d(s),{name:'AES-GCM'},true,['decrypt']);if(await tryKey(k)){start();return}}}catch(e){}msg('');setTimeout(()=>document.getElementById('pw').focus(),100)})();
 
 </script>
 </body>
