@@ -98,6 +98,8 @@ body.t-erase .ink{cursor:cell}
  <div class="gbox">
   <h2>통합과학2 기출픽 · 바로 채점</h2>
   <p>가지고 있는 PDF 두 개를 골라 주세요. 한 번 고르면 이 기기에 저장돼서 다음부터는 바로 열려요.<br><small>(파일은 이 기기 안에서만 쓰이고 어디에도 올라가지 않아요)</small></p>
+  <label class="pick" style="background:#f5f3ff"><input type="file" id="fboth" multiple accept="application/pdf,.pdf"><span>📂 PDF 2개 한 번에 고르기</span></label>
+  <div style="text-align:center;color:#6b7280;font-size:13px">또는 하나씩</div>
   <label class="pick"><input type="file" id="fq" accept="application/pdf,.pdf"><span>① 문제집 PDF (144쪽)</span><b id="sq"></b></label>
   <label class="pick"><input type="file" id="fa" accept="application/pdf,.pdf"><span>② 정답과 해설 PDF (64쪽)</span><b id="sa"></b></label>
   <div id="gmsg"></div>
@@ -295,8 +297,8 @@ async function take(buf,save){
  else{msg(`이 PDF는 ${n}쪽이에요. 문제집(${D.NP}쪽)이나 정답과 해설(${D.NA}쪽) PDF를 골라 주세요.`);return}
  if(save){try{await idbPut(n===D.NP?'q':'a',buf)}catch(e){}}
  if(QDOC&&ADOC)start();else msg(QDOC?'이제 ② 정답과 해설 PDF를 골라 주세요.':'이제 ① 문제집 PDF를 골라 주세요.')}
-for(const id of ['fq','fa'])document.getElementById(id).onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('불러오는 중…');
- try{await take(await f.arrayBuffer(),true)}catch(err){msg('PDF를 여는 데 실패했어요. 다른 파일인지 확인해 주세요.')}e.target.value=''};
+for(const id of ['fq','fa','fboth'])document.getElementById(id).onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;msg('불러오는 중…');
+ for(const f of fs){try{await take(await f.arrayBuffer(),true)}catch(err){msg('PDF를 여는 데 실패했어요. 다른 파일인지 확인해 주세요.')}}e.target.value=''};
 let started=false;
 async function start(){if(started)return;started=true;try{INK=(await idbGet('ink'))||{}}catch(e){INK={}}document.getElementById('gate').classList.add('hide');build();if(!localStorage.getItem('gichulpick-penhint')){toast('✏️ 애플펜슬로 보기 번호에 동그라미/체크하면 자동 채점돼요');try{localStorage.setItem('gichulpick-penhint','1')}catch(e){}}}
 document.getElementById('repick').onclick=async()=>{if(confirm('저장된 PDF를 지우고 다시 고를까요? (채점 기록은 그대로예요)')){await idbClear();location.reload()}};
